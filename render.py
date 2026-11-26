@@ -97,12 +97,12 @@ ALSO_SHORT = {
     26: "Nvidia halts AI chip shipments",
     27: "Hera reveals DART crater on Dimorphos",
     28: "Lula eyes Bradesco chief for finance",
-    29: "Palm Beach ferries strike shuts services",
+    29: "Palm Beach ferry strike",
     30: "US chip curbs hit Chinese AI models",
     31: "Six killed, 12 hurt in Lagos bus fire",
     32: "Army blows up 5 tonnes of explosives",
     33: "Coalition hits Hodeidah after attacks",
-    34: "UN: Gaza staff sacked, claims unproven",
+    34: "UN: Gaza staff sacked",
     35: "NFL Thanksgiving games kick off",
     36: "AAA: 81.5m on the move for holiday",
     37: "Flipkart CEO Krishnamurthy to resign",
@@ -235,155 +235,179 @@ def num_badge(d, x, y, n, r=11):
     d.text((x + r - text_w(f, t) / 2, y + r - 7), t, font=f, fill=(255, 255, 255))
 
 
-def scene(d, n, x, y, w, h):
-    """Flat-vector scene per story number; one accent colour, simple shapes."""
-    d.rectangle([x, y, x + w, y + h], fill=(232, 228, 214))
-    d.rectangle([x, y, x + w, y + 4], fill=RED)  # red topic bar
+def scene(img, n, x, y, w, h):
+    """Flat-vector scene per story number; drawn on a layer in local
+    coordinates (0,0) and pasted, so no shape can spill outside the
+    scene box. One accent colour, simple shapes."""
+    lay = Image.new("RGB", (w, h), (232, 228, 214))
+    ld = ImageDraw.Draw(lay)
+    ld.rectangle([0, 0, w, 4], fill=RED)  # red topic bar
     if n == 1:  # balloon over NYC skyline, rain
-        d.rectangle([x, y + 4, x + w, y + h], fill=(38, 52, 96))
-        for i, bh in enumerate((46, 62, 40, 58, 48)):
-            bx = x + 6 + i * (w - 12) // 5
-            d.rectangle([bx, y + h - bh, bx + (w - 12) // 5 - 4, y + h], fill=(20, 30, 62))
-        d.ellipse([x + w // 2 - 30, y + 14, x + w // 2 + 30, y + 62], fill=(245, 245, 240))
-        d.ellipse([x + w // 2 + 16, y + 32, x + w // 2 + 30, y + 46], fill=RED)
+        ld.rectangle([0, 4, w, h], fill=(38, 52, 96))
+        for i, bh in enumerate((38, 50, 34, 46, 40)):
+            bx = 6 + i * (w - 12) // 5
+            ld.rectangle([bx, h - bh, bx + (w - 12) // 5 - 4, h], fill=(20, 30, 62))
+        ld.ellipse([w // 2 - 30, 12, w // 2 + 30, 60], fill=(245, 245, 240))
+        ld.ellipse([w // 2 + 16, 30, w // 2 + 30, 44], fill=RED)
         for i in range(7):
-            rx = x + 12 + i * 16
-            d.line([rx, y + 66, rx - 6, y + 82], fill=(150, 170, 210), width=1)
-        f = font(SANS_B, 15)
-        d.text((x + 8, y + 8), "100", font=f, fill=(212, 175, 55))
+            rx = 12 + i * 16
+            ld.line([rx, 64, rx - 6, 80], fill=(150, 170, 210), width=1)
+        f = font(SANS_B, 18)
+        t = "100"
+        ld.text((w - 8 - text_w(f, t), 8), t, font=f, fill=(212, 175, 55))
     elif n == 2:  # candles + arch + flag
-        d.rectangle([x, y + 4, x + w, y + h], fill=(58, 40, 66))
-        d.pieslice([x + w // 2 - 42, y + 22, x + w // 2 + 42, y + h], 180, 360, fill=(140, 110, 90))
-        d.rectangle([x + w // 2 - 42, y + 58, x + w // 2 + 42, y + h], fill=(140, 110, 90))
-        d.pieslice([x + w // 2 - 24, y + 40, x + w // 2 + 24, y + h], 180, 360, fill=(58, 40, 66))
+        ld.rectangle([0, 4, w, h], fill=(58, 40, 66))
+        ld.pieslice([w // 2 - 42, 20, w // 2 + 42, h], 180, 360, fill=(140, 110, 90))
+        ld.rectangle([w // 2 - 42, 56, w // 2 + 42, h], fill=(140, 110, 90))
+        ld.pieslice([w // 2 - 24, 38, w // 2 + 24, h], 180, 360, fill=(58, 40, 66))
         for i in range(5):
-            cx = x + 14 + i * (w - 28) // 4
-            d.rectangle([cx - 3, y + h - 26, cx + 3, y + h - 8], fill=(240, 230, 210))
-            d.ellipse([cx - 4, y + h - 36, cx + 4, y + h - 26], fill=(255, 150, 40))
-        d.rectangle([x + w - 26, y + 10, x + w - 8, y + 16], fill=(255, 153, 51))
-        d.rectangle([x + w - 26, y + 16, x + w - 8, y + 22], fill=(245, 245, 240))
-        d.rectangle([x + w - 26, y + 22, x + w - 8, y + 28], fill=(19, 136, 8))
+            cx = 14 + i * (w - 28) // 4
+            ld.rectangle([cx - 3, h - 26, cx + 3, h - 8], fill=(240, 230, 210))
+            ld.ellipse([cx - 4, h - 36, cx + 4, h - 26], fill=(255, 150, 40))
+        ld.rectangle([w - 26, 10, w - 8, 16], fill=(255, 153, 51))
+        ld.rectangle([w - 26, 16, w - 8, 22], fill=(245, 245, 240))
+        ld.rectangle([w - 26, 22, w - 8, 28], fill=(19, 136, 8))
     elif n == 3:  # chessboard + knight + clocks
-        d.rectangle([x, y + 4, x + w, y + h], fill=(226, 222, 200))
-        sq = 14
-        ox, oy = x + 10, y + 12
-        for r in range(4):
-            for c in range(4):
+        ld.rectangle([0, 4, w, h], fill=(226, 222, 200))
+        sq = 16
+        ox, oy = 12, 8
+        for r in range(5):
+            for c in range(5):
                 col = (60, 130, 80) if (r + c) % 2 == 0 else (245, 245, 240)
-                d.rectangle([ox + c * sq, oy + r * sq, ox + (c + 1) * sq, oy + (r + 1) * sq], fill=col)
-        d.ellipse([x + w - 62, y + 16, x + w - 34, y + 44], fill=(30, 30, 30))
-        d.polygon([(x + w - 58, y + 44), (x + w - 38, y + 44), (x + w - 48, y + 22)], fill=(30, 30, 30))
-        for cx in (x + w - 84, x + w - 52):
-            d.ellipse([cx - 11, y + h - 34, cx + 11, y + h - 12], fill=(255, 255, 255),
-                      outline=INK, width=1)
-            d.line([cx, y + h - 23, cx, y + h - 30], fill=INK, width=1)
-            d.line([cx, y + h - 23, cx + 5, y + h - 20], fill=INK, width=1)
-        f = font(SANS_B, 11)
-        d.text((ox, y + h - 22), "GAME 3", font=f, fill=RED)
+                ld.rectangle([ox + c * sq, oy + r * sq, ox + (c + 1) * sq, oy + (r + 1) * sq], fill=col)
+        # white pawn on a green square
+        ld.ellipse([61, 25, 75, 39], fill=(255, 255, 255), outline=INK, width=1)
+        ld.polygon([(59, 39), (77, 39), (73, 45), (63, 45)], fill=(255, 255, 255), outline=INK)
+        # knight silhouette: horse head, large, right of the board
+        ld.ellipse([140, 60, 214, 90], fill=(30, 30, 30))
+        ld.polygon([(146, 62), (162, 16), (188, 10), (204, 36), (196, 62)], fill=(30, 30, 30))
+        ld.polygon([(162, 16), (188, 10), (210, 22), (202, 38), (182, 36)], fill=(30, 30, 30))
+        ld.polygon([(170, 14), (175, 4), (186, 12)], fill=(30, 30, 30))
+        ld.ellipse([194, 20, 200, 26], fill=(255, 255, 255))
+        for cx in (w - 84, w - 40):
+            ld.ellipse([cx - 13, h - 34, cx + 13, h - 8], fill=(255, 255, 255),
+                       outline=INK, width=1)
+            ld.line([cx, h - 21, cx, h - 29], fill=INK, width=1)
+            ld.line([cx, h - 21, cx + 6, h - 18], fill=INK, width=1)
+        f = font(SANS_B, 13)
+        ld.text((w - 96, 10), "GAME 3", font=f, fill=RED)
     elif n == 4:  # Riyadh night skyline + interceptors
-        d.rectangle([x, y + 4, x + w, y + h], fill=(16, 20, 44))
-        for i, bh in enumerate((52, 70, 44, 62, 50)):
-            bx = x + 8 + i * (w - 16) // 5
-            d.rectangle([bx, y + h - bh, bx + (w - 16) // 5 - 5, y + h], fill=(60, 80, 130))
-            for wy in range(3):
-                d.rectangle([bx + 3, y + h - bh + 8 + wy * 12, bx + 8, y + h - bh + 13 + wy * 12],
-                            fill=(255, 220, 120))
-        d.line([x + 10, y + 26, x + w - 20, y + 12], fill=(255, 255, 255), width=2)
-        d.line([x + 20, y + 40, x + w - 40, y + 22], fill=(255, 200, 80), width=2)
-        cx, cy = x + w - 30, y + 30
+        ld.rectangle([0, 4, w, h], fill=(16, 20, 44))
+        for i, bh in enumerate((26, 36, 22, 32, 26)):
+            bx = 8 + i * (w - 16) // 5
+            ld.rectangle([bx, h - bh, bx + (w - 16) // 5 - 5, h], fill=(60, 80, 130))
+            for wy in range(2):
+                ld.rectangle([bx + 3, h - bh + 6 + wy * 10, bx + 8, h - bh + 10 + wy * 10],
+                             fill=(255, 220, 120))
+        ld.line([10, 18, w - 20, 8], fill=(255, 255, 255), width=2)
+        ld.line([20, 28, w - 40, 14], fill=(255, 200, 80), width=2)
+        cx, cy = w - 28, 22
         for a in range(8):
             import math
-            dx, dy = math.cos(a * 0.785) * 8, math.sin(a * 0.785) * 8
-            d.line([cx, cy, cx + dx, cy + dy], fill=(255, 220, 100), width=1)
+            dx, dy = math.cos(a * 0.785) * 7, math.sin(a * 0.785) * 7
+            ld.line([cx, cy, cx + dx, cy + dy], fill=(255, 220, 100), width=1)
     elif n == 5:  # circle of stars + summit table
-        d.rectangle([x, y + 4, x + w, y + h], fill=NAVY)
+        ld.rectangle([0, 4, w, h], fill=NAVY)
         import math
-        cx, cy = x + w // 2, y + 38
+        cx, cy = w // 2, 25
         for i in range(12):
             a = i * 0.5236 - 1.5708
-            sx, sy = cx + math.cos(a) * 26, cy + math.sin(a) * 26
-            d.ellipse([sx - 3, sy - 3, sx + 3, sy + 3], fill=(255, 215, 0))
-        d.rectangle([x + 16, y + h - 30, x + w - 16, y + h - 18], fill=(120, 90, 60))
+            sx, sy = cx + math.cos(a) * 15, cy + math.sin(a) * 15
+            ld.ellipse([sx - 3, sy - 3, sx + 3, sy + 3], fill=(255, 215, 0))
+        ld.rectangle([16, 38, w - 16, 46], fill=(120, 90, 60))
         for i in range(6):
-            fx = x + 24 + i * (w - 48) // 5
-            d.rectangle([fx, y + h - 16, fx + 10, y + h - 8], fill=(200, 60, 60) if i % 2 else (60, 120, 200))
+            fx = 24 + i * (w - 48) // 5
+            ld.rectangle([fx, 47, fx + 10, 51], fill=(200, 60, 60) if i % 2 else (60, 120, 200))
     elif n == 6:  # mall + smoke + missile streaks
-        d.rectangle([x, y + 4, x + w, y + h], fill=(150, 160, 175))
-        d.rectangle([x + 12, y + h - 52, x + w - 12, y + h - 8], fill=(90, 100, 120))
+        ld.rectangle([0, 4, w, h], fill=(150, 160, 175))
+        ld.rectangle([12, 20, w - 12, 46], fill=(90, 100, 120))
         for i in range(4):
-            d.rectangle([x + 20 + i * 18, y + h - 44, x + 32 + i * 18, y + h - 32],
-                        fill=(255, 220, 120))
-        d.ellipse([x + w - 44, y + 12, x + w - 24, y + 32], fill=(220, 220, 220))
-        d.ellipse([x + w - 54, y + 24, x + w - 30, y + 46], fill=(200, 200, 200))
-        d.line([x + 8, y + 18, x + w - 50, y + 44], fill=(255, 80, 40), width=2)
-        d.line([x + 30, y + 10, x + w - 70, y + 40], fill=(255, 140, 60), width=2)
+            ld.rectangle([20 + i * 18, 26, 32 + i * 18, 36], fill=(255, 220, 120))
+        ld.ellipse([w - 44, 8, w - 24, 24], fill=(220, 220, 220))
+        ld.ellipse([w - 54, 16, w - 30, 34], fill=(200, 200, 200))
+        ld.line([8, 12, w - 50, 34], fill=(255, 80, 40), width=2)
+        ld.line([30, 8, w - 70, 30], fill=(255, 140, 60), width=2)
     elif n == 7:  # containers + bar chart + 14 tag
-        d.rectangle([x, y + 4, x + w, y + h], fill=(225, 220, 205))
+        ld.rectangle([0, 4, w, h], fill=(225, 220, 205))
         for r, col in enumerate(((185, 40, 40), (40, 90, 170), (200, 120, 30))):
-            d.rectangle([x + 10, y + 18 + r * 16, x + 78, y + 32 + r * 16], fill=col)
-            d.line([x + 10, y + 18 + r * 16, x + 78, y + 18 + r * 16], fill=(255, 255, 255), width=1)
-        for i, bh in enumerate((14, 22, 30, 40)):
-            bx = x + 92 + i * 16
-            d.rectangle([bx, y + h - 14 - bh, bx + 10, y + h - 14], fill=(30, 130, 70))
-        f = font(SANS_B, 16)
-        d.text((x + w - 34, y + 10), "14", font=f, fill=RED)
+            ld.rectangle([10, 10 + r * 12, 78, 20 + r * 12], fill=col)
+            ld.line([10, 10 + r * 12, 78, 10 + r * 12], fill=(255, 255, 255), width=1)
+        for i, bh in enumerate((8, 13, 18, 24)):
+            bx = 92 + i * 16
+            ld.rectangle([bx, 48 - bh, bx + 10, 48], fill=(30, 130, 70))
+        f = font(SANS_B, 15)
+        ld.text((w - 32, 6), "14", font=f, fill=RED)
     elif n == 8:  # rising chart + 4.3%
-        d.rectangle([x, y + 4, x + w, y + h], fill=(255, 255, 255))
+        ld.rectangle([0, 4, w, h], fill=(255, 255, 255))
         for gy in range(4):
-            yy = y + 18 + gy * 18
-            d.line([x + 8, yy, x + w - 8, yy], fill=(220, 220, 220), width=1)
-        pts = [(x + 10, y + h - 24), (x + w // 3, y + h - 44), (x + 2 * w // 3, y + h - 52),
-               (x + w - 12, y + h - 74)]
-        d.line(pts, fill=(20, 140, 60), width=3, joint="curve")
-        f = font(SANS_B, 20)
-        d.text((x + 10, y + 8), "4.3%", font=f, fill=(20, 140, 60))
+            yy = 12 + gy * 10
+            ld.line([8, yy, w - 8, yy], fill=(220, 220, 220), width=1)
+        pts = [(10, 46), (w // 3, 38), (2 * w // 3, 30), (w - 12, 16)]
+        ld.line(pts, fill=(20, 140, 60), width=3, joint="curve")
+        f = font(SANS_B, 16)
+        ld.text((26, 6), "4.3%", font=f, fill=(20, 140, 60))
     elif n == 9:  # garment factory + shirts + tag
-        d.rectangle([x, y + 4, x + w, y + h], fill=(210, 235, 230))
-        d.rectangle([x + 10, y + h - 34, x + w - 10, y + h - 10], fill=(120, 90, 60))
-        d.rectangle([x + w // 2 - 26, y + h - 52, x + w // 2 + 26, y + h - 34], fill=(60, 60, 60))
-        d.ellipse([x + w // 2 - 8, y + h - 50, x + w // 2 + 8, y + h - 38], fill=(180, 180, 180))
+        ld.rectangle([0, 4, w, h], fill=(210, 235, 230))
+        ld.rectangle([10, 34, w - 10, 44], fill=(120, 90, 60))
+        ld.rectangle([w // 2 - 24, 26, w // 2 + 24, 34], fill=(60, 60, 60))
+        ld.ellipse([w // 2 - 8, 24, w // 2 + 8, 34], fill=(180, 180, 180))
         for i, col in enumerate(((220, 80, 80), (80, 160, 220), (255, 220, 100))):
-            d.rectangle([x + 14 + i * 26, y + 16, x + 34 + i * 26, y + 34], fill=col)
-        f = font(SANS_B, 12)
-        d.text((x + w - 74, y + 12), "Tk17,000", font=f, fill=(0, 120, 110))
+            ld.rectangle([14 + i * 26, 10, 34 + i * 26, 24], fill=col)
+        f = font(SANS_B, 11)
+        t = "Tk17,000"
+        ld.text((w - 8 - text_w(f, t), 8), t, font=f, fill=(0, 120, 110))
     elif n == 10:  # airplane at gate + picket sign
-        d.rectangle([x, y + 4, x + w, y + h], fill=(200, 225, 245))
-        d.ellipse([x + 14, y + 26, x + w - 30, y + 52], fill=(255, 255, 255))
-        d.polygon([(x + w - 34, y + 30), (x + w - 12, y + 18), (x + w - 12, y + 44)], fill=(255, 255, 255))
-        d.rectangle([x + 20, y + 52, x + w - 40, y + 56], fill=(180, 40, 40))
-        d.line([x + w - 52, y + 58, x + w - 52, y + h - 10], fill=(90, 60, 30), width=2)
-        d.rectangle([x + w - 66, y + 58, x + w - 38, y + 72], fill=(255, 255, 255),
-                    outline=INK, width=1)
-        f = font(SANS_B, 10)
-        d.text((x + 10, y + h - 22), "4 AIRPORTS", font=f, fill=RED)
-    elif n == 11:  # handshake + Himalaya triangles
-        d.rectangle([x, y + 4, x + w, y + h], fill=(250, 235, 210))
-        d.polygon([(x + 6, y + h), (x + 34, y + 22), (x + 62, y + h)], fill=(150, 140, 160))
-        d.polygon([(x + 40, y + h), (x + 78, y + 14), (x + 116, y + h)], fill=(120, 110, 140))
-        d.polygon([(x + 66, y + 22), (x + 78, y + 14), (x + 90, y + 22)], fill=(255, 255, 255))
-        d.ellipse([x + w // 2 - 22, y + h - 34, x + w // 2 - 6, y + h - 18], fill=(240, 200, 160))
-        d.ellipse([x + w // 2 + 6, y + h - 34, x + w // 2 + 22, y + h - 18], fill=(220, 180, 140))
-        d.line([x + w // 2 - 22, y + h - 26, x + w // 2 + 22, y + h - 26], fill=(200, 120, 40), width=3)
+        ld.rectangle([0, 4, w, h], fill=(200, 225, 245))
+        ld.ellipse([12, 14, 148, 36], fill=(255, 255, 255))
+        ld.polygon([(138, 16), (168, 6), (168, 34)], fill=(255, 255, 255))
+        ld.rectangle([18, 36, 128, 40], fill=(180, 40, 40))
+        ld.rectangle([140, 28, 180, 42], fill=(255, 255, 255), outline=INK, width=1)
+        ld.line([160, 42, 160, 50], fill=(90, 60, 30), width=2)
+        f = font(SANS_B, 8)
+        ld.text((144, 31), "STRIKE", font=f, fill=INK)
+        f = font(SANS_B, 9)
+        ld.text((10, 41), "4 AIRPORTS", font=f, fill=RED)
+    elif n == 11:  # farmers' march + police barricade
+        ld.rectangle([0, 4, w, h], fill=(240, 232, 205))
+        ld.rectangle([0, 34, w, h], fill=(150, 148, 140))
+        ld.line([0, 43, w, 43], fill=(255, 255, 255), width=1)
+        # green tractor, left
+        ld.rectangle([14, 22, 52, 34], fill=(40, 120, 60))
+        ld.ellipse([18, 32, 30, 44], fill=(30, 30, 30))
+        ld.ellipse([40, 34, 50, 44], fill=(30, 30, 30))
+        # marchers' flags, centre
+        for i, col in enumerate(((40, 140, 60), (255, 200, 40), (40, 140, 60))):
+            fx = 66 + i * 18
+            ld.line([fx, 14, fx, 34], fill=(90, 60, 30), width=2)
+            ld.polygon([(fx, 14), (fx + 14, 18), (fx, 22)], fill=col)
+        # striped police barricade, right
+        for i in range(3):
+            bx = 128 + i * 18
+            ld.rectangle([bx, 20, bx + 12, 34], fill=(230, 230, 230) if i % 2 else (200, 40, 40))
+        ld.rectangle([124, 34, 182, 38], fill=(90, 90, 90))
     elif n == 12:  # refinery towers + drone + flame
-        d.rectangle([x, y + 4, x + w, y + h], fill=(60, 45, 35))
-        for i, th in enumerate((56, 44, 62)):
-            bx = x + 14 + i * 26
-            d.rectangle([bx, y + h - th, bx + 14, y + h - 8], fill=(150, 130, 110))
-            d.line([bx + 7, y + h - th, bx + 7, y + h - th - 12], fill=(150, 130, 110), width=2)
-        d.ellipse([x + w - 34, y + 16, x + w - 18, y + 32], fill=(255, 140, 30))
-        d.polygon([(x + w - 26, y + 32), (x + w - 20, y + 44), (x + w - 14, y + 32)], fill=(255, 180, 40))
-        d.ellipse([x + w // 2 - 4, y + 14, x + w // 2 + 4, y + 20], fill=(220, 220, 220))
-        d.line([x + w // 2 - 12, y + 17, x + w // 2 + 12, y + 17], fill=(220, 220, 220), width=2)
-    elif n == 13:  # courthouse columns + gavel + scales
-        d.rectangle([x, y + 4, x + w, y + h], fill=(225, 222, 212))
-        d.polygon([(x + 10, y + 26), (x + w // 2, y + 10), (x + w - 10, y + 26)], fill=(150, 145, 130))
-        for i in range(4):
-            cx = x + 22 + i * (w - 44) // 3
-            d.rectangle([cx - 4, y + 28, cx + 4, y + h - 14], fill=(180, 175, 160))
-        d.rectangle([x + 10, y + h - 14, x + w - 10, y + h - 8], fill=(150, 145, 130))
-        d.line([x + w - 40, y + h - 40, x + w - 16, y + h - 40], fill=(120, 90, 50), width=3)
-        d.rectangle([x + w - 30, y + h - 48, x + w - 26, y + h - 40], fill=(120, 90, 50))
-        d.rectangle([x + w - 44, y + h - 38, x + w - 20, y + h - 34], fill=(120, 90, 50))
+        ld.rectangle([0, 4, w, h], fill=(60, 45, 35))
+        for i, th in enumerate((30, 24, 34)):
+            bx = 14 + i * 26
+            ld.rectangle([bx, h - th, bx + 14, h - 8], fill=(150, 130, 110))
+            ld.line([bx + 7, h - th, bx + 7, h - th - 8], fill=(150, 130, 110), width=2)
+        ld.ellipse([w - 34, 8, w - 18, 22], fill=(255, 140, 30))
+        ld.polygon([(w - 26, 22), (w - 20, 34), (w - 14, 22)], fill=(255, 180, 40))
+        ld.ellipse([w // 2 - 4, 8, w // 2 + 4, 14], fill=(220, 220, 220))
+        ld.line([w // 2 - 12, 11, w // 2 + 12, 11], fill=(220, 220, 220), width=2)
+    elif n == 13:  # Gaza dawn skyline + smoke
+        ld.rectangle([0, 4, w, h], fill=(235, 200, 160))
+        ld.rectangle([16, 20, 78, 48], fill=(140, 125, 110))
+        ld.polygon([(16, 20), (30, 12), (44, 20)], fill=(140, 125, 110))
+        for i in range(3):
+            ld.rectangle([24 + i * 16, 26, 32 + i * 16, 32], fill=(60, 50, 45))
+        ld.rectangle([120, 14, 150, 48], fill=(120, 105, 95))
+        for wy in range(3):
+            ld.rectangle([126, 20 + wy * 10, 144, 25 + wy * 10], fill=(255, 220, 120))
+        ld.ellipse([84, 6, 108, 24], fill=(120, 115, 110))
+        ld.ellipse([94, 12, 116, 30], fill=(100, 95, 90))
+        ld.rectangle([0, 48, w, h], fill=(110, 95, 85))
+    img.paste(lay, (x, y))
 
 
 def main():
@@ -404,7 +428,7 @@ def main():
     # 1. Masthead (118 px)
     f = font(SERIF_B, 46)
     d.text(((W - text_w(f, KICKER)) / 2, y), KICKER, font=f, fill=INK)
-    y += 52
+    y += 50
     f = font(SANS_B, 20)
     d.text(((W - text_w(f, DATE_LINE)) / 2, y), DATE_LINE, font=f, fill=RED)
     y += 26
@@ -413,41 +437,41 @@ def main():
     f = font(SERIF, 15)
     for line in wrap_text(f, SUBHEAD, CW - 40):
         d.text(((W - text_w(f, line)) / 2, y), line, font=f, fill=INK)
-        y += 17
-    y = 8 + 120
+        y += 16
+    y = 8 + 116
 
     # 2. KPI strip (34 px)
-    y += 4
+    y += 3
     kpi = [("39", "STORIES"), ("9", "REGIONS"),
            (str(n_sources), "SOURCES \u00b7 %d FIELDS" % len(fields))]
     box_w = CW // 3
     for i, (num, lab) in enumerate(kpi):
         bx = MX + i * box_w
-        d.rectangle([bx, y, bx + box_w - 2, y + 30], outline=LIGHT_LINE, width=1)
+        d.rectangle([bx, y, bx + box_w - 2, y + 28], outline=LIGHT_LINE, width=1)
         fn = font(SANS_B, 20)
         fl = font(SANS_B, 11)
         tw = text_w(fn, num) + 6 + text_w(fl, lab)
         tx = bx + (box_w - tw) / 2
         d.text((tx, y + 4), num, font=fn, fill=RED)
         d.text((tx + text_w(fn, num) + 6, y + 9), lab, font=fl, fill=INK)
-    y += 30
+    y += 28
 
     # 3. Region bar (18 px): colour segments + one line
-    y += 5
+    y += 4
     total = sum(counts[r] for r in REGION_ORDER)
     rx = MX
     for r, col in zip(REGION_ORDER, REGION_COLORS):
         seg = CW * counts[r] / total
         d.rectangle([rx, y, rx + seg, y + 5], fill=col)
         rx += seg
-    y += 6
+    y += 5
     reg_text = "  \u00b7  ".join("%s %d" % (r, counts[r]) for r in REGION_ORDER)
     f = fit_font(SANS_B, 11, reg_text, CW, min_size=10)
     d.text((MX, y), reg_text, font=f, fill=INK)
     y += 11
 
     # 4. Numbers strip (42 px)
-    y += 5
+    y += 4
     f = font(SANS_B, 11)
     d.text((MX, y + 14), "THE DAY IN", font=f, fill=NAVY)
     d.text((MX, y + 26), "NUMBERS", font=f, fill=NAVY)
@@ -460,15 +484,15 @@ def main():
         d.text((cx, y + 25), cap, font=fc, fill=GREY)
         if i:
             d.line([cx - 6, y + 4, cx - 6, y + 34], fill=LIGHT_LINE, width=1)
-    y += 38
+    y += 36
 
     # 5. Big 3 (184 px)
-    y += 6
+    y += 4
     big = [by_num[i] for i in (1, 2, 3)]
     col_w = (CW - 24) // 3
     for i, s in enumerate(big):
         bx = MX + i * (col_w + 12)
-        scene(d, s["number"], bx, y, col_w, 92)
+        scene(img, s["number"], bx, y, col_w, 92)
         num_badge(d, bx + 6, y + 10, s["number"])
         ty = y + 98
         f = font(SANS_B, 18)
@@ -485,15 +509,15 @@ def main():
     y += 182
 
     # 6. Medium 10 (236 px, 2 rows x 5 cols)
-    y += 6
+    y += 4
     med = [by_num[i] for i in range(4, 14)]
     mcol = (CW - 40) // 5
     for row in range(2):
         for col in range(5):
             s = med[row * 5 + col]
             bx = MX + col * (mcol + 10)
-            by = y + row * 116
-            scene(d, s["number"], bx, by, mcol, 52)
+            by = y + row * 122
+            scene(img, s["number"], bx, by, mcol, 52)
             num_badge(d, bx + 4, by + 8, s["number"], r=9)
             ty = by + 56
             f = font(SANS_B, 12)
@@ -507,10 +531,10 @@ def main():
             bw = badge(d, bx, ty + 1, s["badge"], 9)
             fs = font(SANS, 9)
             d.text((bx + bw + 4, ty + 2), "\u2014 " + s["source"], font=fs, fill=GREY)
-    y += 232
+    y += 240
 
     # 7. UTC block (54 px)
-    y += 6
+    y += 4
     d.rectangle([MX, y, W - MX, y + 52], outline=LIGHT_LINE, width=1)
     f = font(SANS_B, 12)
     d.text((MX + 8, y + 3), "THE DAY IN UTC", font=f, fill=NAVY)
@@ -523,19 +547,19 @@ def main():
     y += 52
 
     # 8. DATE CHECK (48 px)
-    y += 6
-    d.rectangle([MX, y, W - MX, y + 56], outline=(220, 150, 150), width=1)
+    y += 4
+    d.rectangle([MX, y, W - MX, y + 60], outline=(220, 150, 150), width=1)
     f = font(SANS_B, 12)
     d.text((MX + 8, y + 3), "DATE CHECK \u2014 THESE ARE NOT 26 NOVEMBER", font=f, fill=RED)
     f = font(SANS, 10)
     for i, item in enumerate(DATE_CHECK):
         ix = MX + 8 + (i // 4) * col_w2
-        iy = y + 17 + (i % 4) * 9
+        iy = y + 16 + (i % 4) * 11
         fit_text(d, ix, iy, "\u00d7 " + item, SANS, 10, col_w2 - 8, INK, min_size=9)
-    y += 56
+    y += 60
 
     # 9. Map + ALSO ON (204 px)
-    y += 6
+    y += 4
     map_w, map_h = 490, 188
     map_x, map_y = MX, y + 16
     f = font(SANS_B, 12)
@@ -547,8 +571,11 @@ def main():
         d.polygon(pts, fill=MAP_FILL, outline=MAP_EDGE)
     for i in range(1, 14):
         s = by_num[i]
-        px = map_x + (s["pin"]["lon"] + 170) / 360 * map_w
-        py = map_y + (83 - s["pin"]["lat"]) / 138 * map_h
+        # nudge the close pairs apart so pin numbers stay readable
+        dx, dy = {1: (8, -8), 8: (-8, 8), 2: (6, 5), 11: (-7, -6), 4: (6, 5), 13: (-7, -5),
+                  3: (-9, 7), 5: (8, -7), 6: (-10, 4), 12: (8, -6)}.get(i, (0, 0))
+        px = map_x + (s["pin"]["lon"] + 170) / 360 * map_w + dx
+        py = map_y + (83 - s["pin"]["lat"]) / 138 * map_h + dy
         num_badge(d, px - 8, py - 8, i, r=8)
     ax = MX + map_w + 12
     aw = W - MX - ax
@@ -568,9 +595,9 @@ def main():
     y += 202
 
     # 10. Footer (36 px, 3 lines)
-    y += 4
+    y += 3
     d.rectangle([MX, y, W - MX, y + 1], fill=RED)
-    y += 4
+    y += 3
     f = font(SANS, 10)
     for line in (FOOTER_L1, FOOTER_L2, FOOTER_L3):
         ff = fit_font(SANS, 10, line, CW, min_size=9)

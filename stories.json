@@ -133,15 +133,15 @@
   },
   {
    "badge": "REPORTED",
-   "deck": "New Delhi unveils a development package after Modi–Shah talks.",
-   "headline": "India announces ₹15,000 crore package for Nepal",
+   "deck": "No permit for the Samyukt Kisan Morcha march to Jantar Mantar, six years after the farmers' movement began.",
+   "headline": "Delhi police bar farmers' march",
    "number": 11,
    "pin": {
     "lat": 28.6,
     "lon": 77.2
    },
    "region": "South Asia",
-   "scene": "Handshake in front of Himalaya mountain triangles, saffron accent.",
+   "scene": "Road with a striped police barricade, a green tractor and marchers' flags.",
    "source": "PTI"
   },
   {
@@ -159,15 +159,15 @@
   },
   {
    "badge": "REPORTED",
-   "deck": "Jerusalem judges press prosecutors to drop the most serious corruption case against the prime minister.",
-   "headline": "Judges urge prosecutors to drop Netanyahu case",
+   "deck": "Three strikes hit Gaza City and central Gaza overnight into Thursday; hospitals say a Hamas security chief is among the dead.",
+   "headline": "Israeli strikes kill 8 in Gaza overnight",
    "number": 13,
    "pin": {
-    "lat": 31.8,
-    "lon": 35.2
+    "lat": 31.5,
+    "lon": 34.5
    },
    "region": "Middle East",
-   "scene": "Courthouse columns with a gavel and scales of justice, stone-grey accent.",
+   "scene": "Dawn skyline with a damaged building, a standing tower and a rising smoke plume.",
    "source": "AP"
   },
   {
